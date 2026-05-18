@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GREEN-API Demo</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f5f5f5;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 16px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+      width: 100%;
+      max-width: 820px;
+      padding: 36px 40px;
+    }
+
+    .card-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1a7a4a;
+      margin-bottom: 28px;
+      letter-spacing: 0.3px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+    }
+
+    .left { display: flex; flex-direction: column; gap: 14px; }
+
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 4px;
+      display: block;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 7px;
+      font-size: 14px;
+      color: #111;
+      outline: none;
+      transition: border-color 0.2s;
+      background: #fafafa;
+    }
+    input[type="text"]:focus, textarea:focus {
+      border-color: #1a7a4a;
+      background: #fff;
+    }
+
+    .section { display: flex; flex-direction: column; gap: 6px; }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #e5e7eb;
+      margin: 4px 0;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 7px;
+      background: #fff;
+      color: #1a7a4a;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s, border-color 0.18s, color 0.18s;
+      letter-spacing: 0.2px;
+    }
+    button:hover {
+      background: #1a7a4a;
+      color: #fff;
+      border-color: #1a7a4a;
+    }
+    button:active { opacity: 0.85; }
+
+    .right { display: flex; flex-direction: column; gap: 8px; }
+
+    .response-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #555;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    #response {
+      flex: 1;
+      min-height: 420px;
+      border: 1px solid #d1d5db;
+      border-radius: 7px;
+      padding: 12px;
+      font-size: 13px;
+      font-family: 'Menlo', 'Consolas', monospace;
+      color: #222;
+      background: #fafafa;
+      resize: none;
+      outline: none;
+      line-height: 1.6;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 14px; height: 14px;
+      border: 2px solid #ccc;
+      border-top-color: #1a7a4a;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 600px) {
+      .layout { grid-template-columns: 1fr; }
+      #response { min-height: 200px; }
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="card-title">GREEN-API Demo</div>
+  <div class="layout">
+    <!-- LEFT COLUMN -->
+    <div class="left">
+
+      <!-- Credentials -->
+      <div class="section">
+        <label for="idInstance">idInstance</label>
+        <input type="text" id="idInstance" placeholder="1234567890" />
+      </div>
+      <div class="section">
+        <label for="apiToken">ApiTokenInstance</label>
+        <input type="text" id="apiToken" placeholder="your_api_token" />
+      </div>
+
+      <hr class="divider" />
+
+      <!-- getSettings -->
+      <button onclick="getSettings()">getSettings</button>
+
+      <!-- getStateInstance -->
+      <button onclick="getStateInstance()">getStateInstance</button>
+
+      <hr class="divider" />
+
+      <!-- sendMessage -->
+      <div class="section">
+        <label for="sendPhone">Номер получателя (sendMessage)</label>
+        <input type="text" id="sendPhone" placeholder="77771234567" />
+      </div>
+      <div class="section">
+        <label for="sendText">Сообщение</label>
+        <textarea id="sendText" rows="3" placeholder="Hello World!"></textarea>
+      </div>
+      <button onclick="sendMessage()">sendMessage</button>
+
+      <hr class="divider" />
+
+      <!-- sendFileByUrl -->
+      <div class="section">
+        <label for="filePhone">Номер получателя (sendFileByUrl)</label>
+        <input type="text" id="filePhone" placeholder="77771234567" />
+      </div>
+      <div class="section">
+        <label for="fileUrl">URL файла</label>
+        <input type="text" id="fileUrl" placeholder="https://example.com/img/horse.png" />
+      </div>
+      <button onclick="sendFileByUrl()">sendFileByUrl</button>
+
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="right">
+      <span class="response-label">Ответ:</span>
+      <textarea id="response" readonly placeholder="Здесь появится ответ метода..."></textarea>
+    </div>
+  </div>
+</div>
+
+<script>
+  const BASE = 'https://api.green-api.com';
+
+  function creds() {
+    const id = document.getElementById('idInstance').value.trim();
+    const token = document.getElementById('apiToken').value.trim();
+    if (!id || !token) { setResponse('Заполните idInstance и ApiTokenInstance'); return null; }
+    return { id, token };
+  }
+
+  function setResponse(text) {
+    document.getElementById('response').value = text;
+  }
+
+  function loading() {
+    setResponse('Загрузка...');
+  }
+
+  async function apiFetch(url, options = {}) {
+    loading();
+    try {
+      const res = await fetch(url, options);
+      const data = await res.json();
+      setResponse(JSON.stringify(data, null, 2));
+    } catch (e) {
+      setResponse('Ошибка: ' + e.message);
+    }
+  }
+
+  function getSettings() {
+    const c = creds(); if (!c) return;
+    apiFetch(`${BASE}/waInstance${c.id}/getSettings/${c.token}`);
+  }
+
+  function getStateInstance() {
+    const c = creds(); if (!c) return;
+    apiFetch(`${BASE}/waInstance${c.id}/getStateInstance/${c.token}`);
+  }
+
+  function sendMessage() {
+    const c = creds(); if (!c) return;
+    const phone = document.getElementById('sendPhone').value.trim();
+    const message = document.getElementById('sendText').value.trim();
+    if (!phone || !message) { setResponse('Заполните номер и текст сообщения'); return; }
+    apiFetch(`${BASE}/waInstance${c.id}/sendMessage/${c.token}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chatId: `${phone}@c.us`, message })
+    });
+  }
+
+  function sendFileByUrl() {
+    const c = creds(); if (!c) return;
+    const phone = document.getElementById('filePhone').value.trim();
+    const url = document.getElementById('fileUrl').value.trim();
+    if (!phone || !url) { setResponse('Заполните номер и URL файла'); return; }
+    const fileName = url.split('/').pop() || 'file';
+    apiFetch(`${BASE}/waInstance${c.id}/sendFileByUrl/${c.token}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chatId: `${phone}@c.us`, urlFile: url, fileName })
+    });
+  }
+</script>
+</body>
+</html>
